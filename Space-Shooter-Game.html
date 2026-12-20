@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Space Shooter</title>
+<style>
+body {
+  background: #080b20;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+canvas {
+  background: #101735;
+  border: 2px solid cyan;
+  max-width: 100%;
+}
+button {
+  padding: 12px 25px;
+  background: cyan;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h1>🚀 Space Shooter</h1>
+<h3 id="score">Score: 0</h3>
+<canvas id="game" width="400" height="500"></canvas>
+<br>
+<button onclick="startGame()">Start Game</button>
+<p>Move: ← → | Shoot: SPACE</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player, bullets, enemies, score, running;
+let keys = {};
+
+document.onkeydown = e => keys[e.code] = true;
+document.onkeyup = e => keys[e.code] = false;
+
+function startGame() {
+  player = {x: 180, y: 440, w: 40, h: 35};
+  bullets = [];
+  enemies = [];
+  score = 0;
+  running = true;
+  loop();
+}
+
+function loop() {
+  if (!running) return;
+
+  ctx.clearRect(0, 0, 400, 500);
+
+  if (keys.ArrowLeft) player.x -= 5;
+  if (keys.ArrowRight) player.x += 5;
+  player.x = Math.max(0, Math.min(360, player.x));
+
+  ctx.fillStyle = "#00ffff";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  if (keys.Space && Date.now() % 8 < 2) {
+    bullets.push({x: player.x + 18, y: player.y});
+  }
+
+  bullets.forEach(b => {
+    b.y -= 8;
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(b.x, b.y, 5, 12);
+  });
+
+  if (Math.random() < 0.025) {
+    enemies.push({x: Math.random() * 360, y: 0});
+  }
+
+  enemies.forEach((enemy, i) => {
+    enemy.y += 3;
+    ctx.fillStyle = "red";
+    ctx.fillRect(enemy.x, enemy.y, 35, 35);
+
+    bullets.forEach((b, j) => {
+      if (b.x < enemy.x + 35 &&
+          b.x + 5 > enemy.x &&
+          b.y < enemy.y + 35 &&
+          b.y + 12 > enemy.y) {
+        enemies.splice(i, 1);
+        bullets.splice(j, 1);
+        score += 10;
+        document.getElementById("score").innerText =
+          "Score: " + score;
+      }
+    });
+
+    if (enemy.y + 35 >= player.y &&
+        enemy.x < player.x + 40 &&
+        enemy.x + 35 > player.x) {
+      running = false;
+      alert("Game Over! Score: " + score);
+    }
+  });
+
+  bullets = bullets.filter(b => b.y > 0);
+  enemies = enemies.filter(e => e.y < 500);
+
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
