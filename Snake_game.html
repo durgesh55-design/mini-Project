@@ -210,3 +210,19 @@ startGame();
 
 </body>
 </html>
+
+
+
+
+// Check food collision
+if (headX === food.x && headY === food.y) {
+
+    score += 10;
+
+    document.getElementById("score").innerText = score;
+
+    createFood();
+
+} else {
+    snake.pop();
+}
